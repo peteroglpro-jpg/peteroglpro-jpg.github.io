@@ -80,7 +80,7 @@ h2{font-size:clamp(3rem,7.2vw,7.25rem)}
 .on #stage{opacity:1}
 #flash{position:fixed;z-index:20;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x,50%) var(--y,40%),#fff 0,#fff6e2 45%,var(--sand) 100%)}
 .slot{aspect-ratio:72/150;height:var(--ph)}
-.still{position:absolute;left:50%;top:50%;width:auto;height:130%;max-width:none;aspect-ratio:19/13;transform:translate(-50%,-50%)}
+.still{position:absolute;left:50%;top:50%;width:auto;height:130%;max-width:none;aspect-ratio:19/13;transform:translate(-50%,-50%);pointer-events:none} /* its transparent margin overlaps the hero buttons */
 .on .still{visibility:hidden}
 
 /* ---------- hero ---------- */
