@@ -2,7 +2,7 @@
 @font-face{font-family:"Instrument Serif";src:url(../fonts/instrument-serif-italic.woff2) format("woff2");font-style:italic;font-display:swap}
 
 :root{
-  --bg:#efe9dd; --bg-2:#e7dfd0; --panel:#f8f4ed; --fg:#2b2018; --soft:#6a5a4b; --acid:#9c5f36; --acid-2:#84491f; --sand:#f1dcc0; --night:#1f1610;
+  --bg:#efe9dd; --bg-2:#e7dfd0; --panel:#f8f4ed; --fg:#2b2018; --soft:#6a5a4b; --acid:#9c5f36; --acid-2:#84491f; --sand:#f1dcc0; --night:#1f1610; --dusk:#d8a566;
   --sans:"Space Grotesk",system-ui,sans-serif; --serif:"Instrument Serif",Georgia,serif;
   --gutter:clamp(20px,4.4vw,72px); --head:76px;
 
@@ -182,6 +182,43 @@ html:not(.live) .auto,.reel__slot,.now,.ctrl{display:none}
 .rows p{max-width:34em;color:var(--soft);font-size:clamp(1.0625rem,1.25vw,1.1875rem)}
 @media (hover:hover){.rows li:hover h3{transform:translateX(14px)}}
 
+/* ---------- photography: one evening on its real clock ---------- */
+.photo{--u:min(1vw,1.65svh);--m:calc(var(--u)*2.2)}
+.dusk{position:relative;display:grid;grid-template-columns:minmax(0,1fr);padding:0 var(--gutter);background:linear-gradient(var(--bg),var(--dusk))} /* --m = one minute; --dusk is the cobbles of the last photo */
+.dusk>*{grid-area:1/1}
+.dusk__head{max-width:44vw}
+.photo h2{font-size:clamp(2.75rem,5.2vw,5.25rem)}
+.dusk__head p{margin-top:24px;max-width:28em}
+.hour{display:none}
+.snaps{position:relative;display:flow-root;height:calc(74.6*var(--m) + 38*var(--u))} /* the evening ends under the last photo, which hangs over the edge */
+.snap{position:absolute;top:calc(var(--t)*var(--m));width:calc(var(--w)*var(--u))}
+.snap--rails{--w:24;right:0}
+.snap--neon{--w:22;left:0}
+.snap--bollards{--w:22;left:calc(28.5vw - var(--gutter)/2)}
+.snap--car{--w:27;right:0}
+.snap--wall{--w:25;left:0}
+.snap--dog{--w:36;left:50%;margin-left:calc(var(--u)*-18)}
+.frame{display:block;overflow:hidden;border-radius:22px;background:var(--bg-2);cursor:zoom-in}
+.frame img{width:100%;height:auto;transition:transform var(--t-move) var(--ease-out)}
+@media (hover:hover){.frame:hover img{transform:scale(1.025)}}
+.photo figcaption{margin-top:14px;max-width:24em;line-height:1.35;text-wrap:balance}
+.photo time{display:block;font-size:1.375rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.photo time,.photo b{font-weight:500}
+.wait{padding-top:calc(41.25*var(--m) + 46*var(--u));text-align:center}
+.wait p{font-size:clamp(1.375rem,2.1vw,2.125rem);line-height:1.15;letter-spacing:-.03em;font-weight:500}
+.wait em{display:block;font:italic 400 1.1em/1.1 var(--serif);letter-spacing:-.02em}
+.live .hour{display:block;position:sticky;top:calc(50svh - .5em);justify-self:center;height:1em;margin:calc(var(--u)*34) 0 calc(var(--u)*20);font:italic 400 calc(var(--u)*21)/1 var(--serif);letter-spacing:-.03em;color:var(--acid-2);white-space:nowrap;opacity:.3}
+.hour span{display:inline-block;width:.46em;text-align:center}
+.hour span:nth-child(3){width:.24em}
+.live .wait{position:sticky;top:calc(50svh + var(--u)*11);padding:0;margin-top:calc(var(--u)*102)} /* comes to rest under the clock once the photos have passed */
+.lights{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:5vw;padding:calc(var(--u)*16 + 75px + clamp(64px,10vh,110px)) var(--gutter) clamp(90px,14vh,160px)}
+.lights h3{font-size:clamp(2.25rem,4.2vw,4.25rem);margin-bottom:clamp(40px,8vh,90px)}
+.lights h3 em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.1em;letter-spacing:-.025em;color:var(--acid)}
+.light--city{margin-top:clamp(48px,8vh,88px)}
+.lights>:last-child{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr);gap:clamp(48px,8vh,88px) 4vw;align-content:start}
+.light--stage{grid-column:1/-1}
+.light--street{margin-top:clamp(48px,10vh,110px)}
+
 /* ---------- about ---------- */
 .about{padding:0 var(--gutter);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,8vh,90px) 7vw;align-items:center}
 .me{border-radius:26px;overflow:hidden;aspect-ratio:4/5}
@@ -283,6 +320,8 @@ html:not(.live) .auto,.reel__slot,.now,.ctrl{display:none}
 .live [data-in="row"]:not(.in)::before{transform:scaleX(0)}
 .live [data-in="wipe"]{transition:clip-path var(--t-scene) var(--ease-io);clip-path:inset(0 round 26px)}
 .live [data-in="wipe"]:not(.in){clip-path:inset(94% 0 0 0 round 26px)}
+.live [data-in="expose"] img{transition:filter var(--t-scene) var(--ease-out),transform var(--t-move) var(--ease-out)}
+.live [data-in="expose"]:not(.in) img{filter:brightness(2.2) contrast(.55) saturate(.4)} /* overexposed, then the right exposure */
 /* tied to the scroll by the browser itself; without support, everything simply stays readable */
 @supports (animation-timeline:view()){
   .live .brands{animation:sheet linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
@@ -292,6 +331,11 @@ html:not(.live) .auto,.reel__slot,.now,.ctrl{display:none}
   .live .lead{view-timeline:--lead}
   .live .lead w{animation:ink linear both;animation-timeline:--lead;animation-range:cover calc(10% + var(--i)*2%) cover calc(20% + var(--i)*2.4%)}
   @keyframes ink{from{color:#85786a}}
+  .live .dusk{timeline-scope:--mid}
+  .snap--bollards{view-timeline:--mid}
+  .live .hour{animation:dim linear both;animation-timeline:--mid} /* steps back while captions cross it, returns for the wait */
+  @keyframes dim{0%,36%,95%,100%{opacity:1}48%,84%{opacity:.16}}
+  @media (max-width:699px){.snap--bollards{view-timeline:none}.snap--wall{view-timeline:--mid}@keyframes dim{0%,74%{opacity:.16}88%,100%{opacity:1}}}
   .live .hero__txt,.live .hero__social{animation:leave linear both;animation-timeline:scroll();animation-range:0 90vh}
   @keyframes leave{to{transform:translateY(-9vh)}}
 }
@@ -321,6 +365,28 @@ html:not(.live) .auto,.reel__slot,.now,.ctrl{display:none}
 .player__x{position:absolute;top:20px;right:var(--gutter)}
 :is(#mute,.hold)[aria-pressed="true"] .off,:is(#mute,.hold)[aria-pressed="false"] .on{display:none}
 
+/* ---------- photo viewer: the player's shell around a still ---------- */
+.viewer{touch-action:pinch-zoom}
+.viewer>img{--pad:max(var(--gutter),20px);position:absolute;inset:24px 0 116px;margin:auto;width:min(100vw - 2*var(--pad),(100svh - 140px)*var(--ar,1));height:auto;aspect-ratio:var(--ar,1);border-radius:16px;object-fit:cover}
+.viewer .player__ui{left:var(--gutter);right:var(--gutter);bottom:max(26px,env(safe-area-inset-bottom));max-width:none;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:64px}
+.viewer .player__btns{flex:none;font-variant-numeric:tabular-nums}
+.viewer .player__x{background:var(--night)}
+#vCap{line-height:1.35;max-width:34em}
+#vCap time{margin-right:.4em}
+#vCap :is(time,b){font-weight:500}
+@media (max-width:699px){ /* caption on its own line, then count and arrows */
+  .viewer>img{inset:24px 0 176px;width:min(100vw - 2*var(--pad),(100svh - 200px)*var(--ar,1))}
+  .viewer .player__ui{flex-wrap:wrap;gap:12px}
+  .viewer .player__btns{width:100%}
+  #vCap{min-height:2.7em}
+  #vCount{margin-right:auto}
+}
+@media (max-height:520px) and (min-width:700px){ /* phone on its side: photo in the middle, caption and arrows on either side */
+  .viewer>img{inset:12px 0;width:min(44vw,(100svh - 24px)*var(--ar,1))}
+  .viewer .player__ui{align-items:flex-end}
+  #vCap{max-width:22vw}
+}
+
 /* ---------- narrower ---------- */
 @media (max-width:1023px){
   .links{display:none}
@@ -342,6 +408,11 @@ html:not(.live) .auto,.reel__slot,.now,.ctrl{display:none}
   .make,.game{grid-template-columns:minmax(0,1fr)}
   .make h2{position:static}
   .stats{grid-template-columns:repeat(2,auto);justify-content:start;column-gap:9vw}
+  .photo{--u:min(1.15vw,1.65svh)}
+  .dusk>*{grid-area:2/1}
+  .dusk>.dusk__head{grid-area:1/1;max-width:none;margin-bottom:56px}
+  .snap--bollards{left:31vw}
+  .live .hour{font-size:calc(var(--u)*14)}
 }
 @media (max-width:699px){
   :root{--head:64px}
@@ -370,6 +441,22 @@ html:not(.live) .auto,.reel__slot,.now,.ctrl{display:none}
   .names small{padding-top:.55em;text-align:right}
   .bits img{height:18%}
   .about{grid-template-columns:minmax(0,1fr)}
+  .snaps{height:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;row-gap:64px}
+  .snap{position:relative;inset:auto;width:calc(var(--w)*1vw)}
+  .snap--rails{--w:64;margin-left:auto}
+  .snap--neon{--w:56;margin-right:24vw}
+  .snap--bollards{--w:38}
+  .snap--car{--w:46;margin-top:44px} /* 43 seconds apart, so side by side */
+  .snap--wall{--w:64;margin-left:auto}
+  .snap--dog{--w:100;margin:0 calc(var(--gutter)*-1) -56vw}
+  .snap--dog .frame{border-radius:0}
+  .snap--dog figcaption{padding-left:var(--gutter)}
+  .wait,.live .wait{width:100%;padding:0;margin:0}
+  .live .wait{top:calc(50svh + 21vw);margin:8vw 0 0}
+  .live .snap--dog{margin-top:52svh}
+  .live .hour{font-size:37vw;margin:24vw 0}
+  .lights{grid-template-columns:minmax(0,1fr);gap:64px;padding-top:calc(56vw + 72px)}
+  .light--studio{width:78%;margin-left:auto}
   .stats{gap:26px;grid-template-columns:minmax(0,1fr)}
   .stats div{flex-direction:row-reverse;justify-content:space-between;align-items:end;gap:16px}
   .stats dt{max-width:8.6em;font-size:.9375rem;line-height:1.25;text-align:right}

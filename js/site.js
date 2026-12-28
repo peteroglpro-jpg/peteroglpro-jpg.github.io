@@ -170,11 +170,11 @@ const source = i => { // where this video sits on the page right now
   if (phone && i === now) return phone.videoRect();
   const r = cards[i].getBoundingClientRect(); return r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight ? r : null;
 };
-function fly(from, back) { // the card itself grows into the player, and returns to its place
-  const opt = { duration: still ? 1 : T.move, easing: IO, fill: 'both', direction: back ? 'reverse' : 'normal' }, to = box.getBoundingClientRect();
-  $('.player__bg').animate([{ opacity: 0 }, { opacity: 1 }], opt); $$('.player__ui,.player__x').forEach(e => e.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], opt));
+function fly(from, back, d = dlg, b = box) { // the card itself grows into the player, and returns to its place
+  const opt = { duration: still ? 1 : T.move, easing: IO, fill: 'both', direction: back ? 'reverse' : 'normal' }, to = b.getBoundingClientRect();
+  $('.player__bg', d).animate([{ opacity: 0 }, { opacity: 1 }], opt); $$('.player__ui,.player__x', d).forEach(e => e.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], opt));
   const k = from && !still ? { transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.height / to.height})` } : { opacity: 0 };
-  return box.animate([k, { transform: 'none', opacity: 1 }], opt).finished;
+  return b.animate([k, { transform: 'none', opacity: 1 }], opt).finished;
 }
 function play(i) { const from = source(i); cards.forEach(stopPreview); phone?.play(false); dlg.showModal(); show(i); fly(from); }
 async function close() {
@@ -183,7 +183,8 @@ async function close() {
   await fly(source(cur), true); dlg.close();
 }
 dlg.addEventListener('close', () => { dlg.getAnimations({ subtree: true }).forEach(a => a.cancel()); vid.pause(); vid.removeAttribute('src'); vid.load(); closing = false; cards[cur].focus({ preventScroll: true }); kick(); });
-async function step(d) { if (!still) await box.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-d * 40}px)`, opacity: 0 }], { duration: T.ui, easing: 'ease-in' }).finished; show(cur + d); if (!still) box.animate([{ transform: `translateX(${d * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: T.move, easing: OUT }); }
+async function slide(b, d, swap, x = 0) { if (!still) try { await b.animate([{ transform: `translateX(${x}px)`, opacity: 1 }, { transform: `translateX(${x - d * 40}px)`, opacity: 0 }], { duration: T.ui, easing: 'ease-in', id: 'out' }).finished; } catch { return; } swap(); if (!still) b.animate([{ transform: `translateX(${d * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: T.move, easing: OUT }); }
+const step = d => slide(box, d, () => show(cur + d));
 const toggle = () => vid.paused ? vid.play() : vid.pause(), mute = () => { vid.muted = !vid.muted; $('#mute').setAttribute('aria-pressed', !vid.muted); };
 vid.onplaying = () => dlg.classList.remove('waiting'); vid.onwaiting = () => dlg.classList.add('waiting');
 vid.onplay = () => { dlg.classList.remove('paused'); $('#tap').setAttribute('aria-label', 'Pause'); }; vid.onpause = () => { if (!closing) dlg.classList.add('paused'); $('#tap').setAttribute('aria-label', 'Play'); };
@@ -196,6 +197,47 @@ dlg.addEventListener('keydown', e => {
   if (e.target === seek && e.key.startsWith('Arrow')) return;
   const k = { ArrowRight: () => step(1), ArrowLeft: () => step(-1), m: mute, ' ': e.target.closest('button') ? null : toggle }[e.key]; if (k) { e.preventDefault(); k(); }
 });
+
+/* ---------- photography: the clock reads the true minute as each photo's top edge crosses it ---------- */
+const frames = $$('.frame'), hour = $('#hour');
+{
+  const snaps = $$('.snap'), at = snaps.map(s => +s.style.getPropertyValue('--t')), start = 19 * 60 + 13.05, end = at.length - 1; let shown = '';
+  const read = () => {
+    const y = snaps.map(s => s.getBoundingClientRect().top - innerHeight / 2), i = y.findLastIndex(v => v <= 0), t = Math.floor(start + (i < 0 ? 0 : i === end ? at[end] : lerp(at[i], at[i + 1], y[i] / (y[i] - y[i + 1])))), now = `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
+    if (now !== shown) hour.innerHTML = [...shown = now].map(c => `<span>${c}</span>`).join(''); // fixed-width digits: the face has no tabular figures
+  };
+  if (live()) new IntersectionObserver(([e]) => { read(); (e.isIntersecting ? addEventListener : removeEventListener)('scroll', read, { passive: true }); }).observe($('#dusk'));
+}
+const view = $('#viewer'), print = $('#print'); let pic = 0, leaving = false;
+function put(i) {
+  pic = (i + frames.length) % frames.length; const f = frames[pic], im = $('img', f), big = new Image();
+  print.style.setProperty('--ar', im.getAttribute('width') / im.getAttribute('height')); print.src = im.currentSrc || im.src; print.alt = im.alt;
+  big.src = f.href; big.decode().then(() => { if (f === frames[pic]) print.src = big.src; }).catch(() => {}); // the page's own copy stays up until, or unless, the large one is ready
+  $('#vCap').replaceChildren(...f.nextElementSibling.cloneNode(true).childNodes); $('#vCount').textContent = `${pic + 1} / ${frames.length}`;
+}
+const turn = (d, x) => leaving || slide(print, d, () => put(pic + d), x);
+async function shut() {
+  if (leaving) return; leaving = true; print.getAnimations().forEach(a => a.cancel()); const f = frames[pic]; let r = f.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) { f.scrollIntoView({ block: 'center', behavior: 'instant' }); r = f.getBoundingClientRect(); }
+  await fly(r, true, view, print); view.close();
+}
+frames.forEach((f, i) => f.addEventListener('click', e => { e.preventDefault(); view.showModal(); put(i); fly(f.getBoundingClientRect(), false, view, print); }));
+view.addEventListener('close', () => { view.getAnimations({ subtree: true }).forEach(a => a.cancel()); leaving = false; frames[pic].focus({ preventScroll: true }); });
+view.addEventListener('cancel', e => { e.preventDefault(); shut(); }); $('[data-close]', view).onclick = $('.player__bg', view).onclick = shut;
+$('#vPrev').onclick = () => turn(-1); $('#vNext').onclick = () => turn(1);
+view.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); turn(d); } });
+{ // swipe: the photo is the finger while it is down, distance or speed decides when it lifts
+  let x0 = null, t0 = 0, x = 0;
+  visualViewport.addEventListener('resize', () => { view.style.touchAction = visualViewport.scale > 1.05 ? 'auto' : ''; }); // once zoomed in, one finger looks around the photo
+  view.addEventListener('touchstart', e => { print.style.transform = ''; x0 = e.touches.length === 1 && !leaving && !print.getAnimations().some(a => a.id === 'out') && visualViewport.scale < 1.05 && !e.target.closest('button') ? e.touches[0].clientX : null; t0 = e.timeStamp; x = 0; if (x0 !== null) print.getAnimations().forEach(a => a.cancel()); }, { passive: true });
+  view.addEventListener('touchmove', e => { if (x0 === null) return; x = e.touches[0].clientX - x0; print.style.transform = `translateX(${x}px)`; }, { passive: true });
+  view.addEventListener('touchcancel', () => { x0 = null; print.style.transform = ''; });
+  view.addEventListener('touchend', e => {
+    if (x0 === null) return; x0 = null; print.style.transform = '';
+    if (Math.abs(x) > 70 || Math.abs(x) > 16 && Math.abs(x) / (e.timeStamp - t0) > .45) turn(-Math.sign(x), x);
+    else if (x && !still) print.animate([{ transform: `translateX(${x}px)` }, { transform: 'none' }], { duration: T.ui, easing: OUT });
+  }, { passive: true });
+}
 
 /* ---------- header, menu, links ---------- */
 const head = $('#head'), hire = $('#hire'), menu = $('#menu'); let ly = scrollY;
